@@ -21,8 +21,7 @@ jobs:
         shell: bash
         run: |
           v="v$(node -p "require('./package.json').version")"
-          if git ls-remote --exit-code --tags origin "$v" >/dev/null; then echo "$v 已經發布過了，請先改 package.json 的版本號"; exit 1; fi
-          git tag "$v" && git push origin "$v"
+          if git ls-remote --exit-code --tags origin "$v" >/dev/null; then echo "標籤 $v 已存在，沿用"; else git tag "$v" && git push origin "$v"; fi
       - run: npx electron-builder --win --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
