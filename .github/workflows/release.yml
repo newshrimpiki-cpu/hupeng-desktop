@@ -1,8 +1,10 @@
-# 推送 v 開頭的標籤（例如 v1.0.1）時，在 Windows 上打包安裝檔並發布到 Releases，電腦版會自動下載這個更新
+# package.json 的版本號改變並推送到 main 時，在 Windows 上打包安裝檔並發布到 Releases（標籤 v版本號），電腦版會自動下載這個更新
 name: 打包 Windows 安裝檔
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths: ['package.json']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:

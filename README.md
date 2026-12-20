@@ -5,7 +5,7 @@
 ## 發布新版
 
 1. 改 `package.json` 的 `version`，例如 `1.0.1`。
-2. 推送標籤：`git tag v1.0.1 && git push origin v1.0.1`。
+2. 推送到 main。
 3. GitHub Actions 會打包 `Hupeng-Setup.exe` 並放到 Releases。
 
 下載網址固定是 https://github.com/newshrimpiki-cpu/hupeng-desktop/releases/latest/download/Hupeng-Setup.exe

@@ -1,7 +1,7 @@
 {
   "name": "hupeng-desktop",
   "version": "1.0.0",
-  "description": "呼朋電腦版",
+  "description": "呼朋電腦版（Windows）",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
