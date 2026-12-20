@@ -1,0 +1,20 @@
+# 推送 v 開頭的標籤（例如 v1.0.1）時，在 Windows 上打包安裝檔並發布到 Releases，電腦版會自動下載這個更新
+name: 打包 Windows 安裝檔
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
