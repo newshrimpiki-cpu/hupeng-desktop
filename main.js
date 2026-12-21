@@ -1,4 +1,4 @@
-// 呼朋電腦版：開一個視窗載入呼朋網站，並負責自動更新、系統匣、麥克風與鏡頭權限
+// barking 電腦版：開一個視窗載入 barking 網站，並負責自動更新、系統匣、麥克風與鏡頭權限
 const { app, ipcMain, BrowserWindow, Tray, Menu, shell, session, desktopCapturer, dialog, nativeImage } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const path = require('node:path');
@@ -8,6 +8,8 @@ const ORIGIN = new URL(SITE).origin;
 const ALLOWED = [ORIGIN, 'https://accounts.google.com'];
 let win, tray, quitting = false;
 
+// 改名後沿用原本的資料夾，已經登入的人不用重新登入
+app.setPath('userData', path.join(app.getPath('appData'), '呼朋'));
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => show());
 app.setAppUserModelId('com.newshrimpiki.hupeng');
@@ -25,7 +27,7 @@ async function load() {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1200, height: 800, minWidth: 380, minHeight: 560, title: '呼朋', backgroundColor: '#EEF1FB', show: false,
+    width: 1200, height: 800, minWidth: 380, minHeight: 560, title: 'barking', backgroundColor: '#EEF1FB', show: false,
     icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false, spellcheck: false },
   });
@@ -33,7 +35,7 @@ function createWindow() {
   win.once('ready-to-show', () => { if (!process.argv.includes('--hidden')) win.show(); });
   // 關掉視窗時縮到右下角，才能繼續收到訊息和來電
   win.on('close', e => { if (!quitting) { e.preventDefault(); win.hide(); } });
-  // 只在呼朋網站裡瀏覽；其他連結用預設瀏覽器打開
+  // 只在 barking 網站裡瀏覽；其他連結用預設瀏覽器打開
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://accounts.google.com/')) return { action: 'allow' };
     if (/^https?:/.test(url)) shell.openExternal(url);
@@ -62,7 +64,7 @@ function permissions() {
 
 function trayMenu(status) {
   return Menu.buildFromTemplate([
-    { label: '打開呼朋', click: show },
+    { label: '打開 barking', click: show },
     { label: status || `版本 ${app.getVersion()}`, enabled: false },
     { label: '檢查更新', click: () => checkUpdate(true) },
     { label: '開機時自動啟動', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: m => app.setLoginItemSettings({ openAtLogin: m.checked, args: ['--hidden'] }) },
@@ -74,7 +76,7 @@ function trayMenu(status) {
 /* 自動更新：從 GitHub 下載新版，下載好就在下次重開時安裝 */
 let manual = false, ready = null, downloading = null;
 async function askRestart(v) {
-  const r = await dialog.showMessageBox(win, { type: 'info', buttons: ['現在重新啟動', '稍後'], defaultId: 0, cancelId: 1, message: `呼朋電腦版 ${v} 已經下載好了`, detail: '重新啟動後就會更新。選「稍後」的話，下次關掉呼朋時會自動更新。' });
+  const r = await dialog.showMessageBox(win, { type: 'info', buttons: ['現在重新啟動', '稍後'], defaultId: 0, cancelId: 1, message: `barking 電腦版 ${v} 已經下載好了`, detail: '重新啟動後就會更新。選「稍後」的話，下次關掉 barking 時會自動更新。' });
   if (r.response === 0) { quitting = true; autoUpdater.quitAndInstall(); }
 }
 async function checkUpdate(byUser) {
@@ -91,7 +93,7 @@ async function checkUpdate(byUser) {
     return 'error';
   }
 }
-// 網站裡的「檢查更新」按鈕：只接受呼朋網站本身的呼叫
+// 網站裡的「檢查更新」按鈕：只接受 barking 網站本身的呼叫
 ipcMain.handle('check-update', e => { try { if (new URL(e.senderFrame.url).origin !== ORIGIN) return 'error'; } catch { return 'error'; } return checkUpdate(true); });
 function updater() {
   autoUpdater.autoDownload = true;
@@ -112,7 +114,7 @@ app.whenReady().then(() => {
   permissions();
   createWindow();
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'build', 'tray.png')));
-  tray.setToolTip('呼朋');
+  tray.setToolTip('barking');
   tray.setContextMenu(trayMenu());
   tray.on('click', show);
   updater();

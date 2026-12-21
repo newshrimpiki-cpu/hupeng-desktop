@@ -1,7 +1,7 @@
 {
   "name": "hupeng-desktop",
-  "version": "1.0.2",
-  "description": "呼朋電腦版（Windows）",
+  "version": "1.0.3",
+  "description": "barking 電腦版（Windows）",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -16,11 +16,11 @@
   "dependencies": {
     "electron-updater": "^6.8.11"
   },
-  "productName": "呼朋",
+  "productName": "barking",
   "private": true,
   "build": {
     "appId": "com.newshrimpiki.hupeng",
-    "productName": "呼朋",
+    "productName": "barking",
     "artifactName": "Hupeng-Setup.${ext}",
     "files": [
       "main.js",
@@ -36,8 +36,8 @@
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "shortcutName": "呼朋",
-      "uninstallDisplayName": "呼朋",
+      "shortcutName": "barking",
+      "uninstallDisplayName": "barking",
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     },

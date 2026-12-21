@@ -1,4 +1,4 @@
-# 呼朋電腦版（Windows）
+# barking 電腦版（Windows）
 
 打開後會連到 https://hupeng.onrender.com 。網站的功能更新不用重裝；這個程式本身有新版時，會自動下載，下次重開就裝好。
 
