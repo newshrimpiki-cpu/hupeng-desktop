@@ -1,6 +1,6 @@
 {
   "name": "hupeng-desktop",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "呼朋電腦版（Windows）",
   "main": "main.js",
   "scripts": {
@@ -46,7 +46,7 @@
         "provider": "github",
         "owner": "newshrimpiki-cpu",
         "repo": "hupeng-desktop",
-        "releaseType": "release"
+        "releaseType": "draft"
       }
     ]
   }
