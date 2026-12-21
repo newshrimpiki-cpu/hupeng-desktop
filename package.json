@@ -1,6 +1,6 @@
 {
   "name": "hupeng-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "呼朋電腦版（Windows）",
   "main": "main.js",
   "scripts": {
