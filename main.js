@@ -80,6 +80,7 @@ async function askRestart(v) {
   if (r.response === 0) { quitting = true; autoUpdater.quitAndInstall(); }
 }
 async function checkUpdate(byUser) {
+  if (process.windowsStore) return 'store'; // Microsoft Store 版：由 Store 負責更新
   if (!app.isPackaged) { if (byUser) dialog.showMessageBox(win, { message: '開發版不會自動更新。' }); return 'dev'; }
   if (ready) { if (byUser) askRestart(ready); return 'ready'; }
   if (downloading) return 'downloading';
@@ -117,7 +118,7 @@ app.whenReady().then(() => {
   tray.setToolTip('barking');
   tray.setContextMenu(trayMenu());
   tray.on('click', show);
-  updater();
+  if (!process.windowsStore) updater();
 });
 app.on('before-quit', () => { quitting = true; });
 app.on('window-all-closed', () => {});

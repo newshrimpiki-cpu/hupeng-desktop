@@ -48,6 +48,18 @@
         "repo": "hupeng-desktop",
         "releaseType": "draft"
       }
-    ]
+    ],
+    "appx": {
+      "identityName": "${env.STORE_IDENTITY}",
+      "publisher": "${env.STORE_PUBLISHER}",
+      "publisherDisplayName": "${env.STORE_PUBLISHER_NAME}",
+      "displayName": "barking",
+      "applicationId": "barking",
+      "backgroundColor": "#3550E0",
+      "languages": [
+        "zh-TW"
+      ],
+      "artifactName": "barking-Store.${ext}"
+    }
   }
 }
