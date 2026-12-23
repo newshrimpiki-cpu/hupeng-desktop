@@ -1,8 +1,9 @@
 // barking 電腦版：開一個視窗載入 barking 網站，並負責自動更新、系統匣、麥克風與鏡頭權限
-const { app, ipcMain, BrowserWindow, Tray, Menu, shell, session, desktopCapturer, dialog, nativeImage } = require('electron');
+const { app, ipcMain, BrowserWindow, Tray, Menu, shell, session, desktopCapturer, dialog, nativeImage, net } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const path = require('node:path');
 const browser = require('./browser');
+const wifi = require('./wifi');
 
 const SITE = process.env.HUPENG_URL || 'https://hupeng.onrender.com';
 const ORIGIN = new URL(SITE).origin;
@@ -67,6 +68,7 @@ function trayMenu(status) {
   return Menu.buildFromTemplate([
     { label: '打開 barking', click: show },
     { label: '打開瀏覽器', click: () => browser.openBrowser() },
+    { label: 'Wi-Fi', click: openWifi },
     { label: status || `版本 ${app.getVersion()}`, enabled: false },
     { label: '檢查更新', click: () => checkUpdate(true) },
     { label: '開機時自動啟動', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: m => app.setLoginItemSettings({ openAtLogin: m.checked, args: ['--hidden'] }) },
@@ -96,6 +98,36 @@ async function checkUpdate(byUser) {
     return 'error';
   }
 }
+/* Wi-Fi：斷網時自動打開，列出附近的 Wi-Fi，輸入密碼就能連上 */
+let wwin = null;
+function openWifi() {
+  if (wwin && !wwin.isDestroyed()) { wwin.show(); wwin.focus(); return; }
+  wwin = new BrowserWindow({ width: 480, height: 640, minWidth: 360, minHeight: 420, title: 'Wi-Fi - barking', backgroundColor: '#EEF1FB', icon: path.join(__dirname, 'build', 'icon.png'), autoHideMenuBar: true,
+    webPreferences: { preload: path.join(__dirname, 'wifi-preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false } });
+  wwin.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  wwin.webContents.on('will-navigate', e => e.preventDefault());
+  wwin.on('closed', () => { wwin = null; });
+  wwin.loadFile(path.join(__dirname, 'pages', 'wifi.html'));
+}
+const fromWifi = e => wwin && !wwin.isDestroyed() && e.sender === wwin.webContents;
+ipcMain.handle('w:scan', e => fromWifi(e) ? wifi.scan() : { error: 'error' });
+ipcMain.handle('w:connect', (e, ssid, pass) => fromWifi(e) ? wifi.connect(ssid, pass) : { error: '不允許' });
+ipcMain.on('w:settings', e => { if (fromWifi(e)) shell.openExternal('ms-settings:privacy-location'); });
+ipcMain.on('w:done', e => { if (fromWifi(e)) setTimeout(back, 2500); }); // 連上了：如果 barking 停在「連不上」畫面，就重新載入
+function back() { if (win && !win.isDestroyed() && !win.webContents.getURL().startsWith(ORIGIN)) load(); }
+// 網站或「連不上」畫面裡的 Wi-Fi 按鈕
+ipcMain.handle('open-wifi', e => { const u = e.senderFrame?.url || ''; if (!u.startsWith(ORIGIN + '/') && !u.startsWith('file:')) return false; openWifi(); return true; });
+// 每 5 秒看一次網路：斷了就打開 Wi-Fi 視窗（只在 Windows）；恢復了就把 barking 重新載入
+let online = true;
+function watchNet() {
+  setInterval(() => {
+    const now = net.isOnline();
+    if (now === online) return;
+    online = now;
+    if (!now && process.platform === 'win32') openWifi();
+    if (now) back();
+  }, 5000);
+}
 // 網站裡的「瀏覽器」按鈕：只接受 barking 網站本身的呼叫
 ipcMain.handle('open-browser', (e, url) => { try { if (new URL(e.senderFrame.url).origin !== ORIGIN) return false; } catch { return false; } browser.openBrowser(typeof url === 'string' ? url : ''); return true; });
 // 網站裡的「檢查更新」按鈕：只接受 barking 網站本身的呼叫
@@ -124,6 +156,7 @@ app.whenReady().then(() => {
   tray.setContextMenu(trayMenu());
   tray.on('click', show);
   if (!process.windowsStore) updater();
+  watchNet();
 });
 app.on('before-quit', () => { quitting = true; });
 app.on('window-all-closed', () => {});

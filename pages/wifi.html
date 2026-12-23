@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>Wi-Fi - barking</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'">
+<link rel="stylesheet" href="wifi.css"></head>
+<body><main>
+<header><div><h1>Wi-Fi</h1><p id="status" role="status"></p></div><button id="scan" type="button">重新搜尋</button></header>
+<p id="msg" role="alert" hidden></p>
+<ul id="list" aria-label="附近的 Wi-Fi"></ul>
+<p class="foot">密碼會存在 Windows 的 Wi-Fi 設定裡，下次會自動連上，barking 不會保存。</p>
+</main><script src="wifi-ui.js"></script></body></html>
