@@ -1,0 +1,11 @@
+*{box-sizing:border-box}html,body{margin:0;height:86px;overflow:hidden;font:14px system-ui,"Microsoft JhengHei",sans-serif;background:#E6EAF8;color:#1B2350;user-select:none}
+#tabs{display:flex;gap:2px;height:38px;padding:6px 8px 0;align-items:flex-end;overflow:hidden}
+.tab{display:flex;align-items:center;gap:6px;min-width:60px;max-width:220px;flex:1 1 220px;height:32px;padding:0 6px 0 10px;border-radius:10px 10px 0 0;background:#D3D9F0;cursor:default;border:0;font:inherit;color:inherit;text-align:left}
+.tab[aria-selected=true]{background:#fff}.tab img,.tab .dot{width:16px;height:16px;flex:none;border-radius:3px}.tab .dot{background:#9AA5D3;border-radius:50%}.tab.loading .dot{background:#3550E0;animation:p .8s ease-in-out infinite alternate}
+@keyframes p{to{opacity:.3}}.tab span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab .x{width:22px;height:22px;border-radius:6px;border:0;background:none;color:inherit;font-size:15px;line-height:1;cursor:pointer;flex:none}.tab .x:hover{background:#0001}
+#new{width:32px;height:32px;border:0;border-radius:8px;background:none;font-size:20px;color:#1B2350;cursor:pointer;flex:none}#new:hover{background:#0000000d}
+#bar{display:flex;gap:4px;align-items:center;height:48px;padding:0 10px;background:#fff;border-bottom:1px solid #D3D9F0}
+#bar button{width:34px;height:34px;border:0;border-radius:50%;background:none;font-size:18px;color:#1B2350;cursor:pointer}#bar button:hover:not(:disabled){background:#EEF1FB}#bar button:disabled{opacity:.35;cursor:default}
+#url{flex:1;height:34px;border:2px solid transparent;border-radius:17px;background:#EEF1FB;padding:0 16px;font:inherit;color:inherit;outline:none;user-select:text}#url:focus{border-color:#3550E0;background:#fff}
+button:focus-visible{outline:2px solid #3550E0;outline-offset:1px}

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><title>barking 瀏覽器</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src https: data:">
+<link rel="stylesheet" href="browser.css"></head>
+<body>
+<div id="tabs" role="tablist" aria-label="分頁"></div>
+<form id="bar">
+  <button type="button" id="back" title="上一頁 (Alt+←)" aria-label="上一頁">←</button>
+  <button type="button" id="fwd" title="下一頁 (Alt+→)" aria-label="下一頁">→</button>
+  <button type="button" id="reload" title="重新整理 (F5)" aria-label="重新整理">⟳</button>
+  <button type="button" id="home" title="首頁" aria-label="首頁">⌂</button>
+  <input id="url" autocomplete="off" spellcheck="false" placeholder="輸入網址或搜尋" aria-label="網址或搜尋">
+</form>
+<script src="browser-ui.js"></script>
+</body></html>

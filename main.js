@@ -2,6 +2,7 @@
 const { app, ipcMain, BrowserWindow, Tray, Menu, shell, session, desktopCapturer, dialog, nativeImage } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const path = require('node:path');
+const browser = require('./browser');
 
 const SITE = process.env.HUPENG_URL || 'https://hupeng.onrender.com';
 const ORIGIN = new URL(SITE).origin;
@@ -35,16 +36,16 @@ function createWindow() {
   win.once('ready-to-show', () => { if (!process.argv.includes('--hidden')) win.show(); });
   // 關掉視窗時縮到右下角，才能繼續收到訊息和來電
   win.on('close', e => { if (!quitting) { e.preventDefault(); win.hide(); } });
-  // 只在 barking 網站裡瀏覽；其他連結用預設瀏覽器打開
+  // 只在 barking 網站裡瀏覽；其他連結用內建瀏覽器打開
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://accounts.google.com/')) return { action: 'allow' };
-    if (/^https?:/.test(url)) shell.openExternal(url);
+    if (/^https?:/.test(url)) browser.openBrowser(url);
     return { action: 'deny' };
   });
   win.webContents.on('will-navigate', (e, url) => {
     if (url.startsWith('file:') || ALLOWED.some(o => url.startsWith(o + '/') || url === o)) return;
     e.preventDefault();
-    if (/^https?:/.test(url)) shell.openExternal(url);
+    if (/^https?:/.test(url)) browser.openBrowser(url);
   });
   win.webContents.on('did-fail-load', (_e, code, _d, url, main) => { if (main && code !== -3 && url.startsWith(ORIGIN)) win.loadFile(path.join(__dirname, 'pages', 'offline.html')); });
   load();
@@ -65,6 +66,7 @@ function permissions() {
 function trayMenu(status) {
   return Menu.buildFromTemplate([
     { label: '打開 barking', click: show },
+    { label: '打開瀏覽器', click: () => browser.openBrowser() },
     { label: status || `版本 ${app.getVersion()}`, enabled: false },
     { label: '檢查更新', click: () => checkUpdate(true) },
     { label: '開機時自動啟動', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin, click: m => app.setLoginItemSettings({ openAtLogin: m.checked, args: ['--hidden'] }) },
@@ -94,6 +96,8 @@ async function checkUpdate(byUser) {
     return 'error';
   }
 }
+// 網站裡的「瀏覽器」按鈕：只接受 barking 網站本身的呼叫
+ipcMain.handle('open-browser', (e, url) => { try { if (new URL(e.senderFrame.url).origin !== ORIGIN) return false; } catch { return false; } browser.openBrowser(typeof url === 'string' ? url : ''); return true; });
 // 網站裡的「檢查更新」按鈕：只接受 barking 網站本身的呼叫
 ipcMain.handle('check-update', e => { try { if (new URL(e.senderFrame.url).origin !== ORIGIN) return 'error'; } catch { return 'error'; } return checkUpdate(true); });
 function updater() {
@@ -113,6 +117,7 @@ function updater() {
 
 app.whenReady().then(() => {
   permissions();
+  browser.setup(path.join(__dirname, 'build', 'icon.png'));
   createWindow();
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'build', 'tray.png')));
   tray.setToolTip('barking');
