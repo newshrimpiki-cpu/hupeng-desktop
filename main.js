@@ -130,6 +130,13 @@ function watchNet() {
 }
 // 網站裡的「瀏覽器」按鈕：只接受 barking 網站本身的呼叫
 ipcMain.handle('open-browser', (e, url) => { try { if (new URL(e.senderFrame.url).origin !== ORIGIN) return false; } catch { return false; } browser.openBrowser(typeof url === 'string' ? url : ''); return true; });
+// 有人打來：把視窗叫出來、放在最上面，工作列閃爍；接聽、拒絕或沒接就恢復（不搶鍵盤，打字不會被打斷）
+ipcMain.on('ring', (e, on) => {
+  try { if (!win || win.isDestroyed() || e.sender !== win.webContents || new URL(e.senderFrame.url).origin !== ORIGIN) return; } catch { return; }
+  if (on !== true) { win.setAlwaysOnTop(false); win.flashFrame(false); return; }
+  if (win.isMinimized()) win.restore();
+  win.showInactive(); win.setAlwaysOnTop(true); win.moveTop(); win.flashFrame(true);
+});
 // 網站裡的「檢查更新」按鈕：只接受 barking 網站本身的呼叫
 ipcMain.handle('check-update', e => { try { if (new URL(e.senderFrame.url).origin !== ORIGIN) return 'error'; } catch { return 'error'; } return checkUpdate(true); });
 function updater() {
